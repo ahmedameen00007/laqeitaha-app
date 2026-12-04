@@ -1,0 +1,34 @@
+name: Publish staged local APK
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release containing the staged APK parts and checksum
+        default: v1.1.0
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Assemble, verify and publish the signed local APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          mkdir package
+          gh release download "$RELEASE_TAG" --pattern 'laqeitaha-apk.part-*' --dir package
+          gh release download "$RELEASE_TAG" --pattern SHA256SUMS.txt --dir package
+          cat package/laqeitaha-apk.part-* > package/laqeitaha-arm64-release.apk
+          expected="$(awk '{print $1}' package/SHA256SUMS.txt)"
+          actual="$(sha256sum package/laqeitaha-arm64-release.apk | cut -d' ' -f1)"
+          test "$expected" = "$actual"
+          gh release upload "$RELEASE_TAG" package/laqeitaha-arm64-release.apk
+          gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq '.assets[] | select(.name | startswith("laqeitaha-apk.part-")) | .id' |
+          while read -r asset_id; do
+            gh api --method DELETE "repos/$GH_REPO/releases/assets/$asset_id"
+          done
