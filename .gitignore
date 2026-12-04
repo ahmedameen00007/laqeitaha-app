@@ -1,0 +1,26 @@
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+android/.gradle/
+android/app/.cxx/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+*.log
+*.iml
+.idea/
+.vscode/
+.DS_Store
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GeneratedPluginRegistrant.*
+artifacts/
+.env
+.env.*
+!.env.example
+*.local.json
+Project Explaination.md
